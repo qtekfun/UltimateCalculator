@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  SPDX-FileCopyrightText: 2026 UltimateCalculator contributors
+  SPDX-License-Identifier: GPL-3.0-or-later
+-->
+<!-- The same keys for themed icons, with the signs cut out. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:fillType="evenOdd"
+        android:pathData="M30.5,42a11.5,11.5 0 1,0 23,0a11.5,11.5 0 1,0 -23,0ZM43.7,40.3L47.5,40.3A1.7,1.7 0 0,1 47.5,43.7L43.7,43.7L43.7,47.5A1.7,1.7 0 0,1 40.3,47.5L40.3,43.7L36.5,43.7A1.7,1.7 0 0,1 36.5,40.3L40.3,40.3L40.3,36.5A1.7,1.7 0 0,1 43.7,36.5Z" />
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:fillType="evenOdd"
+        android:pathData="M62,30.5H70A7.5,7.5 0 0,1 77.5,38V46A7.5,7.5 0 0,1 70,53.5H62A7.5,7.5 0 0,1 54.5,46V38A7.5,7.5 0 0,1 62,30.5ZM60.5,40.3H71.5A1.7,1.7 0 0,1 71.5,43.7H60.5A1.7,1.7 0 0,1 60.5,40.3Z" />
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:fillType="evenOdd"
+        android:pathData="M38,54.5H46A7.5,7.5 0 0,1 53.5,62V70A7.5,7.5 0 0,1 46,77.5H38A7.5,7.5 0 0,1 30.5,70V62A7.5,7.5 0 0,1 38,54.5ZM44.4,66L47.4,69A1.7,1.7 0 0,1 45,71.4L42,68.4L39,71.4A1.7,1.7 0 0,1 36.6,69L39.6,66L36.6,63A1.7,1.7 0 0,1 39,60.6L42,63.6L45,60.6A1.7,1.7 0 0,1 47.4,63Z" />
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:fillType="evenOdd"
+        android:pathData="M54.5,66a11.5,11.5 0 1,0 23,0a11.5,11.5 0 1,0 -23,0ZM60,60.9H72A1.7,1.7 0 0,1 72,64.3H60A1.7,1.7 0 0,1 60,60.9ZM60,67.7H72A1.7,1.7 0 0,1 72,71.1H60A1.7,1.7 0 0,1 60,67.7Z" />
+</vector>

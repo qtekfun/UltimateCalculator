@@ -1,0 +1,221 @@
+// SPDX-FileCopyrightText: 2026 UltimateCalculator contributors
+// SPDX-License-Identifier: GPL-3.0-or-later
+
+package com.qtekfun.ultimatecalculator.calculator
+
+import androidx.lifecycle.SavedStateHandle
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import com.qtekfun.ultimatecalculator.data.HistoryEntry
+import com.qtekfun.ultimatecalculator.data.HistoryStore
+import com.qtekfun.ultimatecalculator.data.Settings
+import com.qtekfun.ultimatecalculator.data.SettingsStore
+import com.qtekfun.ultimatecalculator.di.Evaluation
+import com.qtekfun.ultimatecalculator.engine.AngleUnit
+import com.qtekfun.ultimatecalculator.engine.CalcError
+import com.qtekfun.ultimatecalculator.engine.Evaluator
+import com.qtekfun.ultimatecalculator.engine.Expression
+import com.qtekfun.ultimatecalculator.engine.Operator
+import com.qtekfun.ultimatecalculator.engine.Outcome
+import com.qtekfun.ultimatecalculator.engine.ResultFormat
+import com.qtekfun.ultimatecalculator.engine.Token
+import com.qtekfun.ultimatecalculator.engine.Tokenizer
+import com.qtekfun.ultimatecalculator.engine.Value
+import com.qtekfun.ultimatecalculator.engine.withAnswer
+import com.qtekfun.ultimatecalculator.engine.written
+import dagger.hilt.android.lifecycle.HiltViewModel
+import javax.inject.Inject
+import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+
+data class CalculatorState(
+    val expression: Expression = Expression(),
+    /** The result of what is typed so far, as the engine writes it. */
+    val preview: String? = null,
+    val error: CalcError? = null,
+    /** The calculation whose result is now the expression, after "=". */
+    val previous: List<Token>? = null,
+    /** Whether "2nd" is on. */
+    val second: Boolean = false
+)
+
+@HiltViewModel
+class CalculatorViewModel @Inject constructor(
+    private val saved: SavedStateHandle,
+    private val settingsStore: SettingsStore,
+    private val historyStore: HistoryStore,
+    @param:Evaluation private val dispatcher: CoroutineDispatcher
+) : ViewModel() {
+    private val mutable = MutableStateFlow(CalculatorState(restored()))
+    val state: StateFlow<CalculatorState> = mutable.asStateFlow()
+
+    /** Null until read from disk, so that the first frame has the right theme. */
+    val settings: StateFlow<Settings?> =
+        settingsStore.settings.stateIn(viewModelScope, SharingStarted.Eagerly, null)
+
+    val history: StateFlow<List<HistoryEntry>> =
+        historyStore.entries.stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
+
+    private var ans: Value = Value.ZERO
+    private var evaluation: Job? = null
+
+    init {
+        viewModelScope.launch {
+            ans = settingsStore.answer()
+            preview()
+        }
+        // A change of angle unit, here or in Settings, changes the result shown.
+        viewModelScope.launch {
+            var unit: AngleUnit? = null
+            settingsStore.settings.collect {
+                if (unit != null && unit != it.angle) preview(it.angle)
+                unit = it.angle
+            }
+        }
+    }
+
+    fun press(key: Key) {
+        when (key) {
+            Key.Equals -> equals()
+
+            Key.Second -> mutable.update { it.copy(second = !it.second) }
+
+            Key.Angle -> updateSettings {
+                val other = if (it.angle == AngleUnit.DEGREES) {
+                    AngleUnit.RADIANS
+                } else {
+                    AngleUnit.DEGREES
+                }
+                it.copy(angle = other)
+            }
+
+            Key.Scientific -> updateSettings { it.copy(scientificOpen = !it.scientificOpen) }
+
+            else -> edit { it.press(key) }
+        }
+    }
+
+    fun moveCursor(position: Int) {
+        mutable.update { it.copy(expression = it.expression.moveTo(position)) }
+    }
+
+    fun paste(tokens: List<Token>) {
+        edit { it.paste(tokens) }
+    }
+
+    /** Brings a past calculation back to be edited. */
+    fun recall(entry: HistoryEntry) {
+        val tokens = Tokenizer.tokenize(entry.expression) ?: return
+        edit { Expression(tokens) }
+    }
+
+    fun delete(entry: HistoryEntry) {
+        viewModelScope.launch { historyStore.delete(entry.id) }
+    }
+
+    fun clearHistory() {
+        viewModelScope.launch { historyStore.clear() }
+    }
+
+    fun updateSettings(change: (Settings) -> Settings) {
+        viewModelScope.launch { settingsStore.update(change) }
+    }
+
+    private fun edit(change: (Expression) -> Expression) {
+        val before = mutable.value.expression
+        val after = change(before)
+        if (after == before) return
+        evaluation?.cancel()
+        mutable.update {
+            // The old preview stays until the new one is ready, to avoid flicker.
+            val preview = it.preview.takeIf { after.tokens.isNotEmpty() }
+            it.copy(expression = after, preview = preview, error = null, previous = null)
+        }
+        saved[EXPRESSION] = after.tokens.withAnswer(ans).written()
+        preview()
+    }
+
+    private fun preview(angle: AngleUnit? = null) {
+        evaluation?.cancel()
+        val expression = mutable.value.expression
+        if (mutable.value.previous != null) return
+        if (!expression.tokens.hasSomethingToWorkOut()) {
+            mutable.update { it.copy(preview = null) }
+            return
+        }
+        evaluation = viewModelScope.launch {
+            val outcome = evaluate(expression.tokens, angle ?: currentAngle())
+            val preview = (outcome as? Outcome.Success)?.let { ResultFormat.format(it.value) }
+            mutable.update { it.copy(preview = preview) }
+        }
+    }
+
+    private fun equals() {
+        val expression = mutable.value.expression
+        if (expression.isEmpty || mutable.value.previous != null) return
+        evaluation?.cancel()
+        evaluation = viewModelScope.launch {
+            when (val outcome = evaluate(expression.tokens, currentAngle())) {
+                is Outcome.Failure -> mutable.update {
+                    it.copy(error = outcome.error, preview = null)
+                }
+
+                is Outcome.Success -> finish(expression, outcome.value)
+            }
+        }
+    }
+
+    private fun finish(expression: Expression, value: Value) {
+        val done = expression.tokens.withAnswer(ans)
+        val result = ResultFormat.token(value)
+        // A number on its own is not a calculation worth remembering.
+        val worthKeeping = expression.tokens.hasSomethingToWorkOut()
+        ans = value
+        mutable.update {
+            it.copy(
+                expression = Expression(listOf(result), fresh = true),
+                preview = null,
+                error = null,
+                previous = done
+            )
+        }
+        saved[EXPRESSION] = listOf<Token>(result).written()
+        viewModelScope.launch {
+            settingsStore.saveAnswer(value)
+            if (worthKeeping) {
+                val written = ResultFormat.format(value)
+                historyStore.add(done.written(), written, System.currentTimeMillis())
+            }
+        }
+    }
+
+    private suspend fun currentAngle(): AngleUnit =
+        (settings.value ?: settingsStore.settings.first()).angle
+
+    private suspend fun evaluate(tokens: List<Token>, angle: AngleUnit): Outcome {
+        val answer = ans
+        return withContext(dispatcher) { Evaluator.evaluate(tokens, angle, answer) }
+    }
+
+    private fun restored(): Expression =
+        saved.get<String>(EXPRESSION)?.let(Tokenizer::tokenize)?.let { Expression(it) }
+            ?: Expression()
+
+    private fun List<Token>.hasSomethingToWorkOut(): Boolean =
+        dropWhile { it == Token.Binary(Operator.SUBTRACT) }.any {
+            it !is Token.Digit && it != Token.Point && it != Token.Exponent && it !is Token.Number
+        }
+
+    private companion object {
+        const val EXPRESSION = "expression"
+    }
+}

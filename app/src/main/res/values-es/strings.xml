@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  SPDX-FileCopyrightText: 2026 UltimateCalculator contributors
+  SPDX-License-Identifier: GPL-3.0-or-later
+-->
+<resources>
+    <string name="launcher_name">Calculadora</string>
+    <string name="history">Historial</string>
+    <string name="history_empty">Aquí aparecerán tus cuentas</string>
+    <string name="history_clear">Borrar todo</string>
+    <string name="history_clear_question">¿Borrar todo el historial?</string>
+    <string name="history_hint">Toca una cuenta para recuperarla, mantén pulsado para más</string>
+    <string name="today">Hoy</string>
+    <string name="yesterday">Ayer</string>
+    <string name="cancel">Cancelar</string>
+    <string name="delete">Eliminar</string>
+    <string name="back">Atrás</string>
+    <string name="more">Más opciones</string>
+    <string name="copy_result">Copiar resultado</string>
+    <string name="copy_expression">Copiar la cuenta</string>
+    <string name="paste">Pegar</string>
+    <string name="copied">Copiado</string>
+    <string name="nothing_to_paste">No hay una cuenta que pegar</string>
+    <string name="settings">Ajustes</string>
+    <string name="theme">Tema</string>
+    <string name="theme_system">Sistema</string>
+    <string name="theme_light">Claro</string>
+    <string name="theme_dark">Oscuro</string>
+    <string name="pure_black">Negro puro</string>
+    <string name="pure_black_summary">En el tema oscuro, para pantallas OLED</string>
+    <string name="system_colors">Colores del sistema</string>
+    <string name="system_colors_summary">Usar los colores de tu fondo de pantalla</string>
+    <string name="haptics">Vibrar al pulsar</string>
+    <string name="angle_unit">Unidad de ángulo</string>
+    <string name="degrees">Grados</string>
+    <string name="radians">Radianes</string>
+    <string name="language">Idioma</string>
+    <string name="language_system">Sistema</string>
+    <string name="version">Versión %1$s</string>
+    <string name="scientific">Científica</string>
+    <string name="scientific_show">Mostrar teclas científicas</string>
+    <string name="scientific_hide">Ocultar teclas científicas</string>
+    <string name="cursor_left">Mover el cursor a la izquierda</string>
+    <string name="cursor_right">Mover el cursor a la derecha</string>
+    <string name="expression_empty">Cuenta vacía</string>
+    <string name="result_is">Resultado: %1$s</string>
+    <string name="error_divide_by_zero">No se puede dividir entre 0</string>
+    <string name="error_too_large">Número demasiado grande</string>
+    <string name="error_domain">Fuera de rango</string>
+    <string name="error_incomplete">Cuenta incompleta</string>
+    <string name="error_syntax">Cuenta no válida</string>
+    <string name="key_deg">GRA</string>
+    <string name="key_second">2.º</string>
+    <string name="say_clear">Borrar todo</string>
+    <string name="say_parenthesis">Paréntesis</string>
+    <string name="say_percent">Tanto por ciento</string>
+    <string name="say_divide">Dividir</string>
+    <string name="say_multiply">Multiplicar</string>
+    <string name="say_subtract">Menos</string>
+    <string name="say_add">Más</string>
+    <string name="say_equals">Igual</string>
+    <string name="say_backspace">Borrar</string>
+    <string name="say_point">Separador decimal</string>
+    <string name="say_second">Funciones inversas</string>
+    <string name="say_degrees">Grados, toca para radianes</string>
+    <string name="say_radians">Radianes, toca para grados</string>
+    <string name="say_sin">Seno</string>
+    <string name="say_cos">Coseno</string>
+    <string name="say_tan">Tangente</string>
+    <string name="say_asin">Arcoseno</string>
+    <string name="say_acos">Arcocoseno</string>
+    <string name="say_atan">Arcotangente</string>
+    <string name="say_ln">Logaritmo neperiano</string>
+    <string name="say_log">Logaritmo</string>
+    <string name="say_exp">e elevado a</string>
+    <string name="say_ten_power">Diez elevado a</string>
+    <string name="say_sqrt">Raíz cuadrada</string>
+    <string name="say_power">Elevado a</string>
+    <string name="say_square">Al cuadrado</string>
+    <string name="say_reciprocal">Inverso</string>
+    <string name="say_euler">Número e</string>
+    <string name="say_ans">Último resultado</string>
+</resources>

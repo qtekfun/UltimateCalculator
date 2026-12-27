@@ -1,0 +1,10 @@
+A calculator that gets the sums right and asks for nothing.
+
+* Exact arithmetic: 0.1 + 0.2 is 0.3 and 1 ÷ 3 × 3 is 1
+* Scientific keys: trigonometry, logarithms, roots, powers, factorials, π and e
+* The result shows while you type; tap to move the cursor; copy and paste
+* History of the last 100 calculations, only on your device
+* Phones, tablets and landscape; light, dark and pure black themes
+* English and Spanish
+
+No permissions, not even internet. No ads, no tracking. Free software (GPL-3.0-or-later).
