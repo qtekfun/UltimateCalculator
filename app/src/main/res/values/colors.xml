@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  SPDX-FileCopyrightText: 2026 UltimateCalculator contributors
+  SPDX-License-Identifier: GPL-3.0-or-later
+-->
+<resources>
+    <color name="window_background">#FFFFF8F1</color>
+    <color name="ic_launcher_background">#FFFFC531</color>
+</resources>
