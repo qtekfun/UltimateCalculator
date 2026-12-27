@@ -15,5 +15,6 @@ data class CalculatorActions(
     val clearHistory: () -> Unit = {},
     val copy: (String) -> Unit = {},
     val paste: () -> Unit = {},
+    val openConverter: () -> Unit = {},
     val openSettings: () -> Unit = {}
 )

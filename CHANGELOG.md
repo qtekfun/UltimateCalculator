@@ -10,6 +10,14 @@ All notable changes to this project are documented here, following
 
 ## [Unreleased]
 
+## [0.2.0-rc.1] - 2026-12-27
+
+### Added
+
+- Unit converter, in the menu: length, area, volume, mass, temperature, speed, time, data, energy
+  and pressure. It starts with the result on screen and can take the converted number back to the
+  calculation. The factors are exact and it needs no connection.
+
 ## [0.1.0] - 2026-12-27
 
 First release, with everything of the release candidate below.

@@ -3,6 +3,7 @@
 
 package com.qtekfun.ultimatecalculator.ui
 
+import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -44,7 +45,9 @@ data class KeyFace(
     val key: Key,
     val label: String,
     val kind: KeyKind,
-    @param:StringRes val spoken: Int? = null
+    @param:StringRes val spoken: Int? = null,
+    /** Drawn instead of the label. */
+    @param:DrawableRes val icon: Int? = null
 )
 
 private fun digit(digit: Char) = KeyFace(Key.Digit(digit), digit.toString(), KeyKind.NUMBER)
@@ -60,7 +63,17 @@ private val divide = operation(Operator.DIVIDE, R.string.say_divide)
 private val multiply = operation(Operator.MULTIPLY, R.string.say_multiply)
 private val subtract = operation(Operator.SUBTRACT, R.string.say_subtract)
 private val add = operation(Operator.ADD, R.string.say_add)
-private val backspace = KeyFace(Key.Backspace, "", KeyKind.NUMBER, R.string.say_backspace)
+private val backspace = KeyFace(
+    Key.Backspace,
+    "",
+    KeyKind.NUMBER,
+    R.string.say_backspace,
+    R.drawable.ic_backspace
+)
+private val negate = KeyFace(Key.Negate, "±", KeyKind.EDIT, R.string.say_negate)
+private val swap =
+    KeyFace(Key.Swap, "", KeyKind.OPERATOR, R.string.say_swap, R.drawable.ic_swap)
+private val use = KeyFace(Key.Use, "", KeyKind.EQUALS, R.string.say_use, R.drawable.ic_check)
 private val equals = KeyFace(Key.Equals, "=", KeyKind.EQUALS, R.string.say_equals)
 
 private fun point(decimal: Char) =
@@ -81,6 +94,14 @@ fun wideRows(decimal: Char): List<List<KeyFace>> = listOf(
     listOf(digit('4'), digit('5'), digit('6'), multiply, parenthesis),
     listOf(digit('1'), digit('2'), digit('3'), subtract, percent),
     listOf(digit('0'), point(decimal), backspace, add, equals)
+)
+
+/** The keypad of the converter. */
+fun converterRows(decimal: Char): List<List<KeyFace>> = listOf(
+    listOf(digit('7'), digit('8'), digit('9'), backspace),
+    listOf(digit('4'), digit('5'), digit('6'), clear),
+    listOf(digit('1'), digit('2'), digit('3'), negate),
+    listOf(digit('0'), point(decimal), swap, use)
 )
 
 private fun science(key: Key, label: String, spoken: Int) =
@@ -189,8 +210,8 @@ private fun KeyButton(
             .height(height)
             .semantics { spoken?.let { contentDescription = it } }
     ) {
-        if (face.key == Key.Backspace) {
-            Icon(painterResource(R.drawable.ic_backspace), contentDescription = null)
+        if (face.icon != null) {
+            Icon(painterResource(face.icon), contentDescription = null)
         } else {
             val density = LocalDensity.current
             val share = when (face.kind) {

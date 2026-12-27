@@ -9,6 +9,8 @@ import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringPreferencesKey
 import com.qtekfun.ultimatecalculator.engine.AngleUnit
+import com.qtekfun.ultimatecalculator.engine.MeasureUnit
+import com.qtekfun.ultimatecalculator.engine.Quantity
 import com.qtekfun.ultimatecalculator.engine.Value
 import java.io.IOException
 import kotlinx.coroutines.flow.Flow
@@ -24,7 +26,10 @@ data class Settings(
     val systemColors: Boolean = false,
     val haptics: Boolean = true,
     val angle: AngleUnit = AngleUnit.DEGREES,
-    val scientificOpen: Boolean = false
+    val scientificOpen: Boolean = false,
+    /** The units used last in the converter, always of the same quantity. */
+    val convertFrom: MeasureUnit = Quantity.LENGTH.usual.first,
+    val convertTo: MeasureUnit = Quantity.LENGTH.usual.second
 )
 
 /** What the user chose, and the last answer (`Ans`). */
@@ -40,6 +45,8 @@ class SettingsStore(private val store: DataStore<Preferences>) {
             preferences[HAPTICS] = new.haptics
             preferences[ANGLE] = new.angle.name
             preferences[SCIENTIFIC] = new.scientificOpen
+            preferences[CONVERT_FROM] = new.convertFrom.name
+            preferences[CONVERT_TO] = new.convertTo.name
         }
     }
 
@@ -52,15 +59,23 @@ class SettingsStore(private val store: DataStore<Preferences>) {
 
     private fun Preferences.toSettings(): Settings {
         val defaults = Settings()
+        val from = unit(CONVERT_FROM)
+        val to = unit(CONVERT_TO)
+        val usable = from != null && to != null && from.quantity == to.quantity
         return Settings(
             theme = ThemeMode.entries.firstOrNull { it.name == this[THEME] } ?: defaults.theme,
             pureBlack = this[PURE_BLACK] ?: defaults.pureBlack,
             systemColors = this[SYSTEM_COLORS] ?: defaults.systemColors,
             haptics = this[HAPTICS] ?: defaults.haptics,
             angle = AngleUnit.entries.firstOrNull { it.name == this[ANGLE] } ?: defaults.angle,
-            scientificOpen = this[SCIENTIFIC] ?: defaults.scientificOpen
+            scientificOpen = this[SCIENTIFIC] ?: defaults.scientificOpen,
+            convertFrom = from.takeIf { usable } ?: defaults.convertFrom,
+            convertTo = to.takeIf { usable } ?: defaults.convertTo
         )
     }
+
+    private fun Preferences.unit(key: Preferences.Key<String>): MeasureUnit? =
+        MeasureUnit.entries.firstOrNull { it.name == this[key] }
 
     private companion object {
         val THEME = stringPreferencesKey("theme")
@@ -70,6 +85,8 @@ class SettingsStore(private val store: DataStore<Preferences>) {
         val ANGLE = stringPreferencesKey("angle")
         val SCIENTIFIC = booleanPreferencesKey("scientific_open")
         val ANSWER = stringPreferencesKey("answer")
+        val CONVERT_FROM = stringPreferencesKey("convert_from")
+        val CONVERT_TO = stringPreferencesKey("convert_to")
     }
 }
 

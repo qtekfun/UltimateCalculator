@@ -9,6 +9,7 @@ import android.graphics.Color
 import android.os.Build
 import android.os.Bundle
 import android.view.HapticFeedbackConstants
+import android.view.View
 import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
@@ -18,6 +19,7 @@ import androidx.activity.viewModels
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
+import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -28,18 +30,25 @@ import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalView
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.qtekfun.ultimatecalculator.calculator.CalculatorViewModel
+import com.qtekfun.ultimatecalculator.calculator.Key
+import com.qtekfun.ultimatecalculator.converter.ConverterViewModel
+import com.qtekfun.ultimatecalculator.data.Settings
 import com.qtekfun.ultimatecalculator.data.ThemeMode
 import com.qtekfun.ultimatecalculator.designsystem.CalculatorTheme
 import com.qtekfun.ultimatecalculator.engine.Localizer
 import com.qtekfun.ultimatecalculator.ui.CalculatorActions
 import com.qtekfun.ultimatecalculator.ui.CalculatorScreen
+import com.qtekfun.ultimatecalculator.ui.ConverterScreen
 import com.qtekfun.ultimatecalculator.ui.SettingsScreen
 import com.qtekfun.ultimatecalculator.ui.localizer
 import dagger.hilt.android.AndroidEntryPoint
 
 @AndroidEntryPoint
 class MainActivity : ComponentActivity() {
+    private enum class Page { CALCULATOR, CONVERTER, SETTINGS }
+
     private val viewModel: CalculatorViewModel by viewModels()
+    private val converter: ConverterViewModel by viewModels()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -54,37 +63,33 @@ class MainActivity : ComponentActivity() {
                 ThemeMode.LIGHT -> false
                 ThemeMode.DARK -> true
             }
-            // The system bar icons follow the theme of the app, not the one of the phone.
-            LaunchedEffect(dark) {
-                val style = SystemBarStyle.auto(Color.TRANSPARENT, Color.TRANSPARENT) { dark }
-                enableEdgeToEdge(statusBarStyle = style, navigationBarStyle = style)
-            }
+            SystemBars(dark)
             val configuration = LocalConfiguration.current
             val localizer = remember(configuration) { localizer(configuration.locales[0]) }
             val view = LocalView.current
-            var showSettings by rememberSaveable { mutableStateOf(false) }
+            var page by rememberSaveable { mutableStateOf(Page.CALCULATOR) }
             CalculatorTheme(dark, settings.pureBlack, settings.systemColors) {
                 Surface(color = MaterialTheme.colorScheme.background) {
-                    if (showSettings) {
-                        SettingsScreen(
+                    when (page) {
+                        Page.SETTINGS -> SettingsScreen(
                             settings = settings,
                             onChange = viewModel::updateSettings,
-                            onBack = { showSettings = false }
+                            onBack = { page = Page.CALCULATOR }
                         )
-                    } else {
-                        CalculatorScreen(
+
+                        Page.CONVERTER -> Converter(settings, localizer) {
+                            page = Page.CALCULATOR
+                        }
+
+                        Page.CALCULATOR -> CalculatorScreen(
                             state = state,
                             settings = settings,
                             history = history,
                             localizer = localizer,
                             actions = CalculatorActions(
-                                press = { key ->
-                                    if (settings.haptics) {
-                                        view.performHapticFeedback(
-                                            HapticFeedbackConstants.VIRTUAL_KEY
-                                        )
-                                    }
-                                    viewModel.press(key)
+                                press = {
+                                    view.tick(settings)
+                                    viewModel.press(it)
                                 },
                                 moveCursor = viewModel::moveCursor,
                                 recall = viewModel::recall,
@@ -92,13 +97,52 @@ class MainActivity : ComponentActivity() {
                                 clearHistory = viewModel::clearHistory,
                                 copy = ::copy,
                                 paste = { paste(localizer) },
-                                openSettings = { showSettings = true }
+                                openConverter = {
+                                    converter.open(viewModel.currentResult(), settings)
+                                    page = Page.CONVERTER
+                                },
+                                openSettings = { page = Page.SETTINGS }
                             )
                         )
                     }
                 }
             }
         }
+    }
+
+    /** The system bar icons follow the theme of the app, not the one of the phone. */
+    @Composable
+    private fun SystemBars(dark: Boolean) {
+        LaunchedEffect(dark) {
+            val style = SystemBarStyle.auto(Color.TRANSPARENT, Color.TRANSPARENT) { dark }
+            enableEdgeToEdge(statusBarStyle = style, navigationBarStyle = style)
+        }
+    }
+
+    @Composable
+    private fun Converter(settings: Settings, localizer: Localizer, onBack: () -> Unit) {
+        val conversion by converter.state.collectAsStateWithLifecycle()
+        val view = LocalView.current
+        ConverterScreen(
+            state = conversion,
+            localizer = localizer,
+            onChange = converter::change,
+            onKey = { key ->
+                view.tick(settings)
+                if (key == Key.Use) {
+                    viewModel.take(conversion.result, replace = conversion.fromResult)
+                    onBack()
+                } else {
+                    converter.change { it.press(key) }
+                }
+            },
+            onCopy = ::copy,
+            onBack = onBack
+        )
+    }
+
+    private fun View.tick(settings: Settings) {
+        if (settings.haptics) performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY)
     }
 
     private fun copy(text: String) {

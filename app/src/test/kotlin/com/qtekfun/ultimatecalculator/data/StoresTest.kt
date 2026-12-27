@@ -6,6 +6,7 @@ package com.qtekfun.ultimatecalculator.data
 import androidx.datastore.preferences.core.mutablePreferencesOf
 import androidx.datastore.preferences.core.stringPreferencesKey
 import com.qtekfun.ultimatecalculator.engine.AngleUnit
+import com.qtekfun.ultimatecalculator.engine.MeasureUnit
 import com.qtekfun.ultimatecalculator.engine.Value
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
@@ -24,7 +25,9 @@ class StoresTest {
             systemColors = true,
             haptics = false,
             angle = AngleUnit.RADIANS,
-            scientificOpen = true
+            scientificOpen = true,
+            convertFrom = MeasureUnit.CELSIUS,
+            convertTo = MeasureUnit.KELVIN
         )
         store.update { changed }
         store.update { it.copy(haptics = true) }
@@ -36,7 +39,9 @@ class StoresTest {
         val saved = mutablePreferencesOf(
             stringPreferencesKey("theme") to "SEPIA",
             stringPreferencesKey("angle") to "GRADIANS",
-            stringPreferencesKey("answer") to "?"
+            stringPreferencesKey("answer") to "?",
+            stringPreferencesKey("convert_from") to "METER",
+            stringPreferencesKey("convert_to") to "LITER"
         )
         val store = SettingsStore(FakeStore(saved))
         assertEquals(Settings(), store.settings.first())

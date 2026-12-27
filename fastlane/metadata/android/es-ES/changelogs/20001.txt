@@ -1,0 +1,1 @@
+Conversor de unidades, en el menú: longitud, superficie, volumen, masa, temperatura, velocidad, tiempo, datos, energía y presión. Empieza con el resultado en pantalla y puede devolver el valor convertido a la cuenta. Sin conexión.

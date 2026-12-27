@@ -86,4 +86,93 @@
     <string name="say_euler">Number e</string>
     <string name="say_factorial" translatable="false">Factorial</string>
     <string name="say_ans">Last answer</string>
+    <string name="converter">Convert units</string>
+    <string name="convert_from">From</string>
+    <string name="convert_to">To</string>
+    <string name="converted_is" translatable="false">%1$s, %2$s</string>
+    <string name="say_negate">Change sign</string>
+    <string name="say_swap">Swap units</string>
+    <string name="say_use">Use in the calculation</string>
+    <string name="quantity_length">Length</string>
+    <string name="quantity_area">Area</string>
+    <string name="quantity_volume">Volume</string>
+    <string name="quantity_mass">Mass</string>
+    <string name="quantity_temperature">Temperature</string>
+    <string name="quantity_speed">Speed</string>
+    <string name="quantity_time">Time</string>
+    <string name="quantity_data">Data</string>
+    <string name="quantity_energy">Energy</string>
+    <string name="quantity_pressure">Pressure</string>
+    <string name="unit_millimeter">Millimeters</string>
+    <string name="unit_centimeter">Centimeters</string>
+    <string name="unit_meter">Meters</string>
+    <string name="unit_kilometer">Kilometers</string>
+    <string name="unit_inch">Inches</string>
+    <string name="unit_foot">Feet</string>
+    <string name="unit_yard">Yards</string>
+    <string name="unit_mile">Miles</string>
+    <string name="unit_nautical_mile">Nautical miles</string>
+    <string name="unit_square_centimeter">Square centimeters</string>
+    <string name="unit_square_meter">Square meters</string>
+    <string name="unit_hectare">Hectares</string>
+    <string name="unit_square_kilometer">Square kilometers</string>
+    <string name="unit_square_inch">Square inches</string>
+    <string name="unit_square_foot">Square feet</string>
+    <string name="unit_acre" translatable="false">Acres</string>
+    <string name="unit_square_mile">Square miles</string>
+    <string name="unit_milliliter">Milliliters</string>
+    <string name="unit_centiliter">Centiliters</string>
+    <string name="unit_liter">Liters</string>
+    <string name="unit_cubic_meter">Cubic meters</string>
+    <string name="unit_teaspoon_us">Teaspoons (US)</string>
+    <string name="unit_tablespoon_us">Tablespoons (US)</string>
+    <string name="unit_fluid_ounce_us">Fluid ounces (US)</string>
+    <string name="unit_cup_us">Cups (US)</string>
+    <string name="unit_pint_us">Pints (US)</string>
+    <string name="unit_gallon_us">Gallons (US)</string>
+    <string name="unit_gallon_uk">Gallons (UK)</string>
+    <string name="unit_milligram">Milligrams</string>
+    <string name="unit_gram">Grams</string>
+    <string name="unit_kilogram">Kilograms</string>
+    <string name="unit_tonne">Tonnes</string>
+    <string name="unit_ounce">Ounces</string>
+    <string name="unit_pound">Pounds</string>
+    <string name="unit_stone" translatable="false">Stones</string>
+    <string name="unit_celsius" translatable="false">Celsius</string>
+    <string name="unit_fahrenheit" translatable="false">Fahrenheit</string>
+    <string name="unit_kelvin" translatable="false">Kelvin</string>
+    <string name="unit_kilometer_per_hour">Kilometers per hour</string>
+    <string name="unit_meter_per_second">Meters per second</string>
+    <string name="unit_mile_per_hour">Miles per hour</string>
+    <string name="unit_knot">Knots</string>
+    <string name="unit_millisecond">Milliseconds</string>
+    <string name="unit_second">Seconds</string>
+    <string name="unit_minute">Minutes</string>
+    <string name="unit_hour">Hours</string>
+    <string name="unit_day">Days</string>
+    <string name="unit_week">Weeks</string>
+    <string name="unit_year">Years (365 days)</string>
+    <string name="unit_bit" translatable="false">Bits</string>
+    <string name="unit_byte" translatable="false">Bytes</string>
+    <string name="unit_kilobyte" translatable="false">Kilobytes</string>
+    <string name="unit_megabyte" translatable="false">Megabytes</string>
+    <string name="unit_gigabyte" translatable="false">Gigabytes</string>
+    <string name="unit_terabyte" translatable="false">Terabytes</string>
+    <string name="unit_kibibyte" translatable="false">Kibibytes</string>
+    <string name="unit_mebibyte" translatable="false">Mebibytes</string>
+    <string name="unit_gibibyte" translatable="false">Gibibytes</string>
+    <string name="unit_tebibyte" translatable="false">Tebibytes</string>
+    <string name="unit_joule">Joules</string>
+    <string name="unit_kilojoule">Kilojoules</string>
+    <string name="unit_calorie">Calories</string>
+    <string name="unit_kilocalorie">Kilocalories</string>
+    <string name="unit_watt_hour">Watt-hours</string>
+    <string name="unit_kilowatt_hour">Kilowatt-hours</string>
+    <string name="unit_pascal">Pascals</string>
+    <string name="unit_hectopascal">Hectopascals</string>
+    <string name="unit_kilopascal">Kilopascals</string>
+    <string name="unit_bar">Bars</string>
+    <string name="unit_atmosphere">Atmospheres</string>
+    <string name="unit_psi">Pounds per square inch</string>
+    <string name="unit_millimeter_of_mercury">Millimeters of mercury</string>
 </resources>

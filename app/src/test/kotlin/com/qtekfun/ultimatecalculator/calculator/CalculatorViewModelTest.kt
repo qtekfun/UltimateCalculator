@@ -12,6 +12,7 @@ import com.qtekfun.ultimatecalculator.engine.CalcError
 import com.qtekfun.ultimatecalculator.engine.Function
 import com.qtekfun.ultimatecalculator.engine.Operator
 import com.qtekfun.ultimatecalculator.engine.Tokenizer
+import com.qtekfun.ultimatecalculator.engine.Value
 import com.qtekfun.ultimatecalculator.engine.written
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -60,6 +61,30 @@ class CalculatorViewModelTest {
     }
 
     private val CalculatorViewModel.text get() = state.value.expression.tokens.written()
+
+    @Test
+    fun `a conversion starts from the result and takes its place`() = runTest(dispatcher) {
+        val model = model()
+        assertNull(model.currentResult())
+        model.type("12.5")
+        assertEquals("12.5", model.currentResult())
+        model.type("×2")
+        assertEquals("25", model.currentResult())
+        model.take(Value.of(77), replace = true)
+        assertEquals("77", model.text)
+        model.type("+3=")
+        assertEquals("80", model.currentResult())
+    }
+
+    @Test
+    fun `without a result the converted number is typed at the cursor`() = runTest(dispatcher) {
+        val model = model()
+        model.type("5×")
+        assertNull(model.currentResult())
+        model.take(Value.of(3), replace = false)
+        assertEquals("5×3", model.text)
+        assertEquals("15", model.state.value.preview)
+    }
 
     @Test
     fun `the result shows while typing, not for a lone number`() = runTest(dispatcher) {
