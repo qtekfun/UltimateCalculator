@@ -1,0 +1,1 @@
+Primera versión: calculadora básica y científica con aritmética exacta, resultado mientras escribes e historial de los últimos 100 cálculos. Sin anuncios ni permisos.

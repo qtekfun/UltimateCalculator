@@ -1,0 +1,1 @@
+First release: basic and scientific calculator with exact arithmetic, the result while you type and a history of your last 100 calculations. No ads and no permissions.

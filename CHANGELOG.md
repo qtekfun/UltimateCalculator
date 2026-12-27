@@ -10,6 +10,14 @@ All notable changes to this project are documented here, following
 
 ## [Unreleased]
 
+## [0.1.0] - 2026-12-27
+
+First release, with everything of the release candidate below.
+
+### Fixed
+
+- The release APK is the same whether or not the machine that builds it has the Android NDK.
+
 ## [0.1.0-rc.1] - 2026-12-27
 
 First release candidate.
