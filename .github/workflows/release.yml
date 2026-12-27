@@ -1,0 +1,192 @@
+# SPDX-FileCopyrightText: 2026 UltimateCalculator contributors
+# SPDX-License-Identifier: GPL-3.0-or-later
+
+# Release (see RELEASING.md).
+# - Tag vX.Y.Z or vX.Y.Z-rc.N (push): checks the tag against appVersion, runs the checks, builds the
+#   unsigned APK, signs and verifies it in a job of its own (the only one that sees the key: no Gradle,
+#   plugin or library runs there) and publishes a GitHub Release with the APK and its SHA-256. 0.x
+#   versions and -rc tags are pre-releases.
+# - Manual dispatch: a dry run that builds and checks everything and publishes nothing.
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    outputs:
+      version: ${{ steps.v.outputs.version }}
+      prerelease: ${{ steps.v.outputs.prerelease }}
+      publish: ${{ steps.v.outputs.publish }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Version and mode
+        id: v
+        env:
+          EVENT: ${{ github.event_name }}
+          REF_TYPE: ${{ github.ref_type }}
+        run: |
+          version=$(sed -n 's/^appVersion=//p' gradle.properties)
+          test -n "$version" || { echo "::error::No appVersion in gradle.properties"; exit 1; }
+          if [[ "$EVENT" == push && "$REF_TYPE" == tag ]]; then
+            publish=true
+            test "v$version" = "$GITHUB_REF_NAME" \
+              || { echo "::error::Tag $GITHUB_REF_NAME does not match appVersion $version"; exit 1; }
+            grep -q "^## \[$version\]" CHANGELOG.md \
+              || { echo "::error::CHANGELOG.md has no section for $version"; exit 1; }
+          else
+            publish=false
+            echo "::notice::Dry run of $version: builds and checks everything, publishes nothing"
+          fi
+          case "$version" in 0.* | *-*) prerelease=true ;; *) prerelease=false ;; esac
+          { echo "version=$version"; echo "prerelease=$prerelease"; echo "publish=$publish"; } >> "$GITHUB_OUTPUT"
+
+      - name: Release notes
+        env:
+          VERSION: ${{ steps.v.outputs.version }}
+        run: |
+          awk -v v="$VERSION" '$0 ~ "^## \\[" v "\\]" {found=1; next} found && /^## \[/ {exit} found {print}' \
+            CHANGELOG.md > notes.md
+
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
+
+      # Unsigned: the signing secrets are not in this job.
+      - name: Check and build the release APK
+        run: ./gradlew check assembleRelease
+
+      - name: The APK asks for no permission
+        run: tools/security/check-permissions.sh app/build/outputs/apk/release/app-release-unsigned.apk
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: unsigned-apk
+          path: |
+            app/build/outputs/apk/release/app-release-unsigned.apk
+            notes.md
+          if-no-files-found: error
+          retention-days: 7
+
+  # Only the Android SDK's own tools run here, next to the key.
+  sign:
+    needs: apk
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          sparse-checkout: tools/release
+
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: unsigned-apk
+          path: unsigned
+
+      # --alignment-preserved: apksigner otherwise moves the entries, and a rebuild would no longer
+      # match (checked in the next step).
+      - name: Sign the APK
+        env:
+          UC_KEYSTORE_BASE64: ${{ secrets.UC_KEYSTORE_BASE64 }}
+          UC_KEYSTORE_PASSWORD: ${{ secrets.UC_KEYSTORE_PASSWORD }}
+          UC_KEY_ALIAS: ${{ secrets.UC_KEY_ALIAS }}
+          UC_KEY_PASSWORD: ${{ secrets.UC_KEY_PASSWORD }}
+          PUBLISH: ${{ needs.apk.outputs.publish }}
+        run: |
+          if [[ -z "$UC_KEYSTORE_BASE64" ]]; then
+            if [[ "$PUBLISH" == true ]]; then
+              echo "::error::Missing signing secrets (UC_KEYSTORE_BASE64, see RELEASING.md)"; exit 1
+            fi
+            echo "::warning::Dry run without signing secrets: the APK is unsigned"; exit 0
+          fi
+          bt=$(find "$ANDROID_HOME/build-tools" -mindepth 1 -maxdepth 1 -type d | sort -V | tail -n 1)
+          keystore="$RUNNER_TEMP/release.jks"
+          trap 'rm -f "$keystore"' EXIT
+          (umask 077 && base64 -d <<< "$UC_KEYSTORE_BASE64" > "$keystore")
+          apk=$(find unsigned -name app-release-unsigned.apk)
+          "$bt/apksigner" sign --alignment-preserved true \
+            --v1-signing-enabled false --v2-signing-enabled true --v3-signing-enabled false \
+            --ks "$keystore" --ks-key-alias "$UC_KEY_ALIAS" \
+            --ks-pass env:UC_KEYSTORE_PASSWORD --key-pass env:UC_KEY_PASSWORD \
+            --out signed.apk "$apk"
+
+      # The default `bash -e` has no pipefail: commands that must fail the step are not piped.
+      - name: Verify, name and hash the APK
+        env:
+          VERSION: ${{ needs.apk.outputs.version }}
+          PUBLISH: ${{ needs.apk.outputs.publish }}
+        run: |
+          bt=$(find "$ANDROID_HOME/build-tools" -mindepth 1 -maxdepth 1 -type d | sort -V | tail -n 1)
+          unsigned=$(find unsigned -name app-release-unsigned.apk)
+          if [[ -f signed.apk ]]; then
+            src=signed.apk
+            python3 -I tools/release/same_contents.py "$unsigned" "$src"
+            certs=$("$bt/apksigner" verify --print-certs "$src")
+            { echo '```'; grep -v WARNING <<< "$certs" || true; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+          elif [[ "$PUBLISH" != true ]]; then
+            src="$unsigned"
+          else
+            echo "::error::No signed release APK"; exit 1
+          fi
+          badging=$("$bt/aapt2" dump badging "$src")
+          head -n 1 <<< "$badging"
+          [[ "$badging" == *"versionName='$VERSION'"* ]] \
+            || { echo "::error::The APK is not version $VERSION"; exit 1; }
+          apk="UltimateCalculator-$VERSION.apk"
+          cp "$src" "$apk"
+          sha256sum "$apk" > "$apk.sha256"
+          cat "$apk.sha256" >> "$GITHUB_STEP_SUMMARY"
+          cp "$(find unsigned -name notes.md)" notes.md
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: apk
+          path: |
+            UltimateCalculator-*.apk*
+            notes.md
+          if-no-files-found: error
+          retention-days: 7
+
+  publish:
+    needs: [apk, sign]
+    if: needs.apk.outputs.publish == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: apk
+
+      - name: Publish the GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          VERSION: ${{ needs.apk.outputs.version }}
+          PRERELEASE: ${{ needs.apk.outputs.prerelease }}
+        run: |
+          apk="UltimateCalculator-$VERSION.apk"
+          sha256sum -c "$apk.sha256"
+          printf '\nSHA-256: `%s`\n' "$(cut -d' ' -f1 "$apk.sha256")" >> notes.md
+          if [[ "$PRERELEASE" == true ]]; then flag=--prerelease; else flag=--latest; fi
+          gh release create "$GITHUB_REF_NAME" "$apk" "$apk.sha256" --verify-tag \
+            --title "UltimateCalculator $VERSION" --notes-file notes.md "$flag"
