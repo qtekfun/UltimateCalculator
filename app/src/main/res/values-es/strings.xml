@@ -153,4 +153,10 @@
     <string name="unit_atmosphere">Atmósferas</string>
     <string name="unit_psi">Libras por pulgada cuadrada</string>
     <string name="unit_millimeter_of_mercury">Milímetros de mercurio</string>
+    <string name="say_memory_clear">Borrar la memoria</string>
+    <string name="say_memory_recall">Recuperar la memoria</string>
+    <string name="say_memory_add">Sumar a la memoria</string>
+    <string name="say_memory_subtract">Restar de la memoria</string>
+    <string name="say_memory_store">Guardar en la memoria</string>
+    <string name="memory_is">En la memoria: %1$s</string>
 </resources>

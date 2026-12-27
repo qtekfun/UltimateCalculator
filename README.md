@@ -29,6 +29,7 @@ Free software (GPL-3.0-or-later), with no Google services, no ads, no telemetry 
 - **Scientific**: trigonometry and its inverses (degrees or radians), logarithms, roots, powers, factorials, π, e, parentheses and `Ans`.
 - **Editable expression**: the result shows while you type; tap anywhere to move the cursor; copy and paste.
 - **History** of the last 100 calculations, kept only on the device.
+- **Memory** (MC, MR, M+, M−, MS) that keeps the exact value, also when the app is closed.
 - **Unit converter** with ten kinds of units, from the result on screen and back to the calculation.
 - **Percentages** as on a desk calculator: `200 + 10%` is `220`.
 - Upright, on its side and on tablets; light, dark and pure black themes; system colors if you want them; English and Spanish.

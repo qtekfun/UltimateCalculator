@@ -45,6 +45,8 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.qtekfun.ultimatecalculator.R
@@ -53,6 +55,8 @@ import com.qtekfun.ultimatecalculator.calculator.Key
 import com.qtekfun.ultimatecalculator.data.HistoryEntry
 import com.qtekfun.ultimatecalculator.data.Settings
 import com.qtekfun.ultimatecalculator.engine.Localizer
+import com.qtekfun.ultimatecalculator.engine.ResultFormat
+import com.qtekfun.ultimatecalculator.engine.Value
 
 private val PANEL_FROM = 840.dp
 private val PANEL_HEIGHT = 480.dp
@@ -130,7 +134,8 @@ private fun TopBar(
     localizer: Localizer,
     actions: CalculatorActions,
     openHistory: (() -> Unit)?,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    showMemory: Boolean = true
 ) {
     var menu by remember { mutableStateOf(false) }
     Row(
@@ -148,6 +153,7 @@ private fun TopBar(
         } else {
             Box(Modifier)
         }
+        state.memory?.takeIf { showMemory }?.let { MemoryMark(it, localizer, Modifier.weight(1f)) }
         Box {
             IconButton(onClick = { menu = true }) {
                 Icon(Icons.Default.MoreVert, contentDescription = stringResource(R.string.more))
@@ -183,6 +189,22 @@ private fun TopBar(
     }
 }
 
+/** The number in the memory, between the buttons of the bar. */
+@Composable
+private fun MemoryMark(value: Value, localizer: Localizer, modifier: Modifier = Modifier) {
+    val number = localizer.number(ResultFormat.format(value))
+    val spoken = stringResource(R.string.memory_is, number)
+    Text(
+        "M  $number",
+        style = MaterialTheme.typography.titleSmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        textAlign = TextAlign.Center,
+        maxLines = 1,
+        overflow = TextOverflow.Ellipsis,
+        modifier = modifier.semantics { contentDescription = spoken }
+    )
+}
+
 @Composable
 private fun Item(label: Int, enabled: Boolean = true, onClick: () -> Unit) {
     DropdownMenuItem(
@@ -209,14 +231,14 @@ private fun Portrait(
         val height = maxHeight
         // Round keys when there is room, flatter ones when the display needs it.
         val basic = minOf((width - gap * 3) / 4, height * if (open) 0.078f else 0.112f)
-        val scientific: Dp = minOf(height * 0.056f, 52.dp).coerceAtLeast(32.dp)
+        val scientific: Dp = minOf(height * 0.046f, 48.dp).coerceAtLeast(32.dp)
         Column(Modifier.fillMaxSize()) {
             TopBar(state, localizer, actions, openHistory)
             Display(state, localizer, actions, Modifier.weight(1f).fillMaxWidth())
             ScientificHandle(open, actions, Modifier.align(Alignment.CenterHorizontally))
             AnimatedVisibility(open, enter = expandVertically(), exit = shrinkVertically()) {
                 KeyGrid(
-                    scientificRows(state.second, settings.angle),
+                    scientificRows(state.second, settings.angle, state.memory != null),
                     scientific,
                     gap,
                     actions.press,
@@ -267,7 +289,7 @@ private fun Landscape(
         val short = maxHeight < SHORT
         Column(Modifier.fillMaxSize()) {
             Box(Modifier.weight(1f).fillMaxWidth()) {
-                TopBar(state, localizer, actions, openHistory)
+                TopBar(state, localizer, actions, openHistory, showMemory = !short)
                 Display(
                     state,
                     localizer,
@@ -286,9 +308,8 @@ private fun Landscape(
                 horizontalArrangement = Arrangement.spacedBy(14.dp)
             ) {
                 KeyGrid(
-                    scientificRows(state.second, settings.angle),
-                    // Three rows as tall as the four next to them.
-                    (key * 4 + gap) / 3,
+                    scientificRows(state.second, settings.angle, state.memory != null),
+                    key,
                     gap,
                     actions.press,
                     Modifier.weight(1f)

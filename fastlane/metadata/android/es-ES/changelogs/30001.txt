@@ -1,0 +1,1 @@
+Teclas de memoria (MC, MR, M+, M− y MS) en el teclado científico. El número guardado se ve arriba y sigue ahí al cerrar la app.

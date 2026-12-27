@@ -54,6 +54,11 @@ sealed interface Key {
 
     data object Ans : Key
 
+    /** The keys of the memory. */
+    data class Memory(val action: MemoryAction) : Key
+
+    enum class MemoryAction { CLEAR, RECALL, ADD, SUBTRACT, STORE }
+
     /** The next three are of the unit converter. */
     data object Negate : Key
 
@@ -81,6 +86,7 @@ fun Expression.press(key: Key): Expression = when (key) {
     Key.Pi -> insert(Token.Pi)
     Key.Euler -> insert(Token.Euler)
     Key.Ans -> insert(Token.Ans)
+    is Key.Memory -> this
     Key.Equals, Key.Second, Key.Angle, Key.Scientific, Key.Negate, Key.Swap, Key.Use -> this
 }
 

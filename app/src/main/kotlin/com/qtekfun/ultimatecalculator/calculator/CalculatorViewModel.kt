@@ -45,7 +45,9 @@ data class CalculatorState(
     /** The calculation whose result is now the expression, after "=". */
     val previous: List<Token>? = null,
     /** Whether "2nd" is on. */
-    val second: Boolean = false
+    val second: Boolean = false,
+    /** The number kept with the memory keys, or null. */
+    val memory: Value? = null
 )
 
 @HiltViewModel
@@ -71,6 +73,8 @@ class CalculatorViewModel @Inject constructor(
     init {
         viewModelScope.launch {
             ans = settingsStore.answer()
+            val kept = settingsStore.memory()
+            mutable.update { it.copy(memory = it.memory ?: kept) }
             preview()
         }
         // A change of angle unit, here or in Settings, changes the result shown.
@@ -85,7 +89,7 @@ class CalculatorViewModel @Inject constructor(
 
     fun press(key: Key) {
         when (key) {
-            Key.Equals -> equals()
+            Key.Equals -> workOut()
 
             Key.Second -> mutable.update { it.copy(second = !it.second) }
 
@@ -99,6 +103,8 @@ class CalculatorViewModel @Inject constructor(
             }
 
             Key.Scientific -> updateSettings { it.copy(scientificOpen = !it.scientificOpen) }
+
+            is Key.Memory -> memory(key.action)
 
             else -> edit { it.press(key) }
         }
@@ -174,7 +180,40 @@ class CalculatorViewModel @Inject constructor(
         }
     }
 
-    private fun equals() {
+    private fun memory(action: Key.MemoryAction) {
+        val kept = mutable.value.memory
+        when (action) {
+            Key.MemoryAction.CLEAR -> keep(null)
+            Key.MemoryAction.RECALL -> if (kept != null) edit { it.recall(kept) }
+            Key.MemoryAction.STORE -> withResult(::keep)
+            Key.MemoryAction.ADD -> withResult { addToMemory(Operator.ADD, it) }
+            Key.MemoryAction.SUBTRACT -> withResult { addToMemory(Operator.SUBTRACT, it) }
+        }
+    }
+
+    /** Works out what is typed, as "=" does, so that the next number starts another calculation. */
+    private fun withResult(use: (Value) -> Unit) {
+        if (mutable.value.previous != null) use(ans) else workOut(use)
+    }
+
+    private fun addToMemory(operator: Operator, value: Value) {
+        val sum = listOf(
+            ResultFormat.token(mutable.value.memory ?: Value.ZERO),
+            Token.Binary(operator),
+            ResultFormat.token(value)
+        )
+        when (val outcome = Evaluator.evaluate(sum, AngleUnit.DEGREES, Value.ZERO)) {
+            is Outcome.Success -> keep(outcome.value)
+            is Outcome.Failure -> mutable.update { it.copy(error = outcome.error) }
+        }
+    }
+
+    private fun keep(value: Value?) {
+        mutable.update { it.copy(memory = value) }
+        viewModelScope.launch { settingsStore.saveMemory(value) }
+    }
+
+    private fun workOut(then: (Value) -> Unit = {}) {
         val expression = mutable.value.expression
         if (expression.isEmpty || mutable.value.previous != null) return
         evaluation?.cancel()
@@ -184,7 +223,10 @@ class CalculatorViewModel @Inject constructor(
                     it.copy(error = outcome.error, preview = null)
                 }
 
-                is Outcome.Success -> finish(expression, outcome.value)
+                is Outcome.Success -> {
+                    finish(expression, outcome.value)
+                    then(outcome.value)
+                }
             }
         }
     }

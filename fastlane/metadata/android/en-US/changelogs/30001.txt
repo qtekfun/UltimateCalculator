@@ -1,0 +1,1 @@
+Memory keys (MC, MR, M+, M− and MS) in the scientific keypad. The number in the memory is shown at the top and stays there when you close the app.
