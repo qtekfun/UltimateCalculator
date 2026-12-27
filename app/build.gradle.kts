@@ -46,6 +46,12 @@ android {
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
+    // Reproducible builds (F-Droid): libraries ship as they come. Stripping them depends on
+    // whether the machine that builds has the NDK.
+    packaging {
+        jniLibs.keepDebugSymbols += "**/*.so"
+    }
+
     // Reproducible builds (F-Droid): no Google-encrypted dependency blob in the APK.
     dependenciesInfo {
         includeInApk = false
