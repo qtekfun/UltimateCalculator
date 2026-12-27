@@ -1,0 +1,1 @@
+Calculadora científica exacta, con historial y sin permisos

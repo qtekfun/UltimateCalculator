@@ -1,0 +1,23 @@
+<!--
+SPDX-FileCopyrightText: 2026 UltimateCalculator contributors
+SPDX-License-Identifier: GPL-3.0-or-later
+-->
+
+# Changelog
+
+All notable changes to this project are documented here, following
+[Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Semantic Versioning](https://semver.org).
+
+## [Unreleased]
+
+## [0.1.0-rc.1] - 2026-12-27
+
+First release candidate.
+
+### Added
+
+- Basic and scientific calculator with exact arithmetic and up to 15 significant digits.
+- Result while typing, editable expression with a cursor, copy and paste.
+- History of the last 100 calculations.
+- Layouts for phones held upright or on their side, and for tablets.
+- Light, dark, pure black and system color themes; vibration on key press; English and Spanish.
