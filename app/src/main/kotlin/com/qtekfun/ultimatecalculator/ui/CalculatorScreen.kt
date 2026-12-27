@@ -170,6 +170,10 @@ private fun TopBar(
                     menu = false
                     actions.paste()
                 }
+                Item(R.string.converter) {
+                    menu = false
+                    actions.openConverter()
+                }
                 Item(R.string.settings) {
                     menu = false
                     actions.openSettings()

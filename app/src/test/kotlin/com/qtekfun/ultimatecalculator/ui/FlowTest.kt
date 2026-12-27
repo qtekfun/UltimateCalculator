@@ -5,15 +5,23 @@ package com.qtekfun.ultimatecalculator.ui
 
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollToNode
 import androidx.lifecycle.SavedStateHandle
 import com.qtekfun.ultimatecalculator.calculator.CalculatorViewModel
+import com.qtekfun.ultimatecalculator.converter.Conversion
 import com.qtekfun.ultimatecalculator.data.FakeStore
 import com.qtekfun.ultimatecalculator.data.HistoryStore
 import com.qtekfun.ultimatecalculator.data.Settings
@@ -74,6 +82,8 @@ class FlowTest {
         rule.onNodeWithText(it).performClick()
     }
 
+    private fun hasRole(role: Role) = SemanticsMatcher.expectValue(SemanticsProperties.Role, role)
+
     private fun say(description: String) =
         rule.onNodeWithContentDescription(description).performClick()
 
@@ -113,5 +123,34 @@ class FlowTest {
         rule.onNodeWithText("Can’t divide by zero").assertIsDisplayed()
         say("Clear")
         rule.onNodeWithContentDescription("Empty calculation").assertExists()
+    }
+
+    @Test
+    fun everyUnitCanBeChosenAndConverted() {
+        var state by mutableStateOf(Conversion())
+        rule.setContent {
+            CalculatorTheme(dark = false) {
+                ConverterScreen(
+                    state,
+                    Localizer('.', ','),
+                    onChange = { state = it(state) },
+                    onKey = { state = state.press(it) },
+                    onCopy = {},
+                    onBack = {}
+                )
+            }
+        }
+        say("Clear")
+        rule.onNode(hasText("1") and hasRole(Role.Button)).performClick()
+        rule.onNode(hasText("0") and hasRole(Role.Button)).performClick()
+        rule.onNodeWithContentDescription("3.93700787401575, Inches").assertExists()
+        say("Swap units")
+        rule.onNodeWithContentDescription("25.4, Centimeters").assertExists()
+        rule.onNodeWithTag(QUANTITIES_TAG).performScrollToNode(hasText("Temperature"))
+        tap("Temperature")
+        rule.onNodeWithContentDescription("50, Fahrenheit").assertExists()
+        rule.onNodeWithText("°F · Fahrenheit").performClick()
+        rule.onNodeWithText("K · Kelvin").performClick()
+        rule.onNodeWithContentDescription("283.15, Kelvin").assertExists()
     }
 }

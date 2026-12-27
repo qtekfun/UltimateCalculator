@@ -15,12 +15,14 @@ import com.github.takahirom.roborazzi.ExperimentalRoborazziApi
 import com.github.takahirom.roborazzi.captureRoboImage
 import com.github.takahirom.roborazzi.captureScreenRoboImage
 import com.qtekfun.ultimatecalculator.calculator.CalculatorState
+import com.qtekfun.ultimatecalculator.converter.Conversion
 import com.qtekfun.ultimatecalculator.data.HistoryEntry
 import com.qtekfun.ultimatecalculator.data.Settings
 import com.qtekfun.ultimatecalculator.designsystem.CalculatorTheme
 import com.qtekfun.ultimatecalculator.engine.CalcError
 import com.qtekfun.ultimatecalculator.engine.Expression
 import com.qtekfun.ultimatecalculator.engine.Localizer
+import com.qtekfun.ultimatecalculator.engine.MeasureUnit
 import com.qtekfun.ultimatecalculator.engine.Tokenizer
 import org.junit.Rule
 import org.junit.Test
@@ -197,6 +199,25 @@ class ScreenshotTest(private val look: Look) {
         rule.onNodeWithText(if (spanish) "Ajustes" else "Settings").assertExists()
         captureScreenRoboImage("build/screenshots/${look.name}/menu.png")
     }
+
+    private fun converter(state: Conversion, name: String) {
+        show {
+            ConverterScreen(state, localizer, onChange = {}, onKey = {}, onCopy = {}, onBack = {})
+        }
+        capture(name)
+    }
+
+    @Test
+    fun converter() = converter(
+        Conversion("3768.5", MeasureUnit.KILOMETER_PER_HOUR, MeasureUnit.MILE_PER_HOUR),
+        "converter"
+    )
+
+    @Test
+    fun converterWithLongNames() = converter(
+        Conversion("123456789012345", MeasureUnit.PSI, MeasureUnit.MILLIMETER_OF_MERCURY),
+        "converter-long"
+    )
 
     @Test
     fun settings() {

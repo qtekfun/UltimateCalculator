@@ -53,6 +53,14 @@ sealed interface Key {
     data object Factorial : Key
 
     data object Ans : Key
+
+    /** The next three are of the unit converter. */
+    data object Negate : Key
+
+    data object Swap : Key
+
+    /** Takes the converted number to the calculation. */
+    data object Use : Key
 }
 
 /** What a key that types something does to the expression; other keys leave it as it is. */
@@ -73,7 +81,7 @@ fun Expression.press(key: Key): Expression = when (key) {
     Key.Pi -> insert(Token.Pi)
     Key.Euler -> insert(Token.Euler)
     Key.Ans -> insert(Token.Ans)
-    Key.Equals, Key.Second, Key.Angle, Key.Scientific -> this
+    Key.Equals, Key.Second, Key.Angle, Key.Scientific, Key.Negate, Key.Swap, Key.Use -> this
 }
 
 private fun Expression.powerOf(base: Key.Base): Expression {

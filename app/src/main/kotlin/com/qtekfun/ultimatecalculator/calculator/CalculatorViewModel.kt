@@ -112,6 +112,21 @@ class CalculatorViewModel @Inject constructor(
         edit { it.paste(tokens) }
     }
 
+    /** The number to start converting: the result shown, or the only number typed. */
+    fun currentResult(): String? {
+        val now = mutable.value
+        val tokens = now.expression.tokens
+        if (now.preview != null || tokens.hasSomethingToWorkOut()) return now.preview
+        val outcome = Evaluator.evaluate(tokens, AngleUnit.DEGREES, ans)
+        return (outcome as? Outcome.Success)?.let { ResultFormat.format(it.value) }
+    }
+
+    /** A converted number: instead of the calculation it came from, or typed at the cursor. */
+    fun take(value: Value, replace: Boolean) {
+        val number = listOf(ResultFormat.token(value))
+        edit { if (replace) Expression(number, fresh = true) else it.paste(number) }
+    }
+
     /** Brings a past calculation back to be edited. */
     fun recall(entry: HistoryEntry) {
         val tokens = Tokenizer.tokenize(entry.expression) ?: return

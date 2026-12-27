@@ -1,0 +1,1 @@
+Unit converter, in the menu: length, area, volume, mass, temperature, speed, time, data, energy and pressure. It starts with the result on screen and can take the converted number back to the calculation. No connection needed.
