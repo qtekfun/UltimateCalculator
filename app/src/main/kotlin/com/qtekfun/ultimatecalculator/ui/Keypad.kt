@@ -110,8 +110,21 @@ private fun science(key: Key, label: String, spoken: Int) =
 private fun function(function: Function, label: String, spoken: Int) =
     science(Key.Apply(function), label, spoken)
 
+private fun memory(action: Key.MemoryAction, label: String, spoken: Int) =
+    science(Key.Memory(action), label, spoken)
+
+/** MR stands out while there is a number to recall. */
+private fun memoryRow(kept: Boolean) = listOf(
+    memory(Key.MemoryAction.CLEAR, "MC", R.string.say_memory_clear),
+    memory(Key.MemoryAction.RECALL, "MR", R.string.say_memory_recall)
+        .copy(kind = if (kept) KeyKind.TOGGLED else KeyKind.SCIENTIFIC),
+    memory(Key.MemoryAction.ADD, "M+", R.string.say_memory_add),
+    memory(Key.MemoryAction.SUBTRACT, "M−", R.string.say_memory_subtract),
+    memory(Key.MemoryAction.STORE, "MS", R.string.say_memory_store)
+)
+
 @Composable
-fun scientificRows(second: Boolean, angle: AngleUnit): List<List<KeyFace>> {
+fun scientificRows(second: Boolean, angle: AngleUnit, memory: Boolean): List<List<KeyFace>> {
     val degrees = angle == AngleUnit.DEGREES
     val angleKey = science(
         Key.Angle,
@@ -149,6 +162,7 @@ fun scientificRows(second: Boolean, angle: AngleUnit): List<List<KeyFace>> {
         )
     }
     return listOf(
+        memoryRow(memory),
         listOf(secondKey, angleKey) + trigonometry,
         listOf(science(Key.Power, "xʸ", R.string.say_power)) + logarithms + listOf(
             function(Function.SQRT, "√", R.string.say_sqrt),

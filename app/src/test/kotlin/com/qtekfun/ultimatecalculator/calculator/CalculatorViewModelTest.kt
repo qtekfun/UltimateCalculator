@@ -117,6 +117,63 @@ class CalculatorViewModelTest {
         assertEquals(2, model.history.value.size)
     }
 
+    private fun CalculatorViewModel.memory(action: Key.MemoryAction) = press(Key.Memory(action))
+
+    @Test
+    fun `the memory adds up results exactly and outlives the app`() = runTest(dispatcher) {
+        val model = model()
+        model.type("1÷3")
+        model.memory(Key.MemoryAction.ADD)
+        // As after "=": the next number starts another calculation.
+        model.type("2÷3")
+        assertEquals("2÷3", model.text)
+        model.memory(Key.MemoryAction.ADD)
+        assertEquals(Value.of(1), model.state.value.memory)
+        model.type("5")
+        model.memory(Key.MemoryAction.SUBTRACT)
+        assertEquals(Value.of(-4), model.state.value.memory)
+        // Again on a result already shown.
+        model.memory(Key.MemoryAction.SUBTRACT)
+        assertEquals(Value.of(-9), model.state.value.memory)
+        assertEquals(Value.of(-9), model(SavedStateHandle()).state.value.memory)
+        model.memory(Key.MemoryAction.CLEAR)
+        assertNull(model.state.value.memory)
+        assertNull(model(SavedStateHandle()).state.value.memory)
+    }
+
+    @Test
+    fun `the memory is recalled as a number of its own`() = runTest(dispatcher) {
+        val model = model()
+        model.memory(Key.MemoryAction.RECALL)
+        assertEquals("", model.text)
+        model.type("12")
+        model.memory(Key.MemoryAction.STORE)
+        model.press(Key.Clear)
+        model.type("5")
+        model.memory(Key.MemoryAction.RECALL)
+        assertEquals("5×12", model.text)
+        model.press(Key.Clear)
+        model.type("7")
+        model.moveCursor(0)
+        model.memory(Key.MemoryAction.RECALL)
+        assertEquals("12×7", model.text)
+        assertEquals("84", model.state.value.preview)
+    }
+
+    @Test
+    fun `a calculation without a result leaves the memory as it was`() = runTest(dispatcher) {
+        val model = model()
+        model.memory(Key.MemoryAction.ADD)
+        assertNull(model.state.value.memory)
+        model.type("3")
+        model.memory(Key.MemoryAction.STORE)
+        model.press(Key.Clear)
+        model.type("1÷0")
+        model.memory(Key.MemoryAction.ADD)
+        assertEquals(CalcError.DIVIDE_BY_ZERO, model.state.value.error)
+        assertEquals(Value.of(3), model.state.value.memory)
+    }
+
     @Test
     fun `errors show only on equals`() = runTest(dispatcher) {
         val model = model()

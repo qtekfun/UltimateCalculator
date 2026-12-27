@@ -3,6 +3,7 @@ Una calculadora que hace bien las cuentas y no pide nada.
 * Aritmética exacta: 0,1 + 0,2 es 0,3 y 1 ÷ 3 × 3 es 1
 * Teclas científicas: trigonometría, logaritmos, raíces, potencias, factoriales, π y e
 * El resultado se ve mientras escribes; toca para mover el cursor; copia y pega
+* Teclas de memoria que guardan el valor exacto
 * Conversor de unidades: longitud, superficie, volumen, masa, temperatura, velocidad, tiempo, datos, energía y presión
 * Historial de las últimas 100 cuentas, solo en tu dispositivo
 * Móviles, tablets y en horizontal; temas claro, oscuro y negro puro

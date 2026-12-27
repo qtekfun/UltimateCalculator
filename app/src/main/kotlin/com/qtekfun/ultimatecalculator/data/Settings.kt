@@ -57,6 +57,13 @@ class SettingsStore(private val store: DataStore<Preferences>) {
         store.edit { it[ANSWER] = value.save() }
     }
 
+    /** The number kept with the memory keys, or null. */
+    suspend fun memory(): Value? = store.safeData().first()[MEMORY]?.let(Value::restore)
+
+    suspend fun saveMemory(value: Value?) {
+        store.edit { if (value == null) it.remove(MEMORY) else it[MEMORY] = value.save() }
+    }
+
     private fun Preferences.toSettings(): Settings {
         val defaults = Settings()
         val from = unit(CONVERT_FROM)
@@ -85,6 +92,7 @@ class SettingsStore(private val store: DataStore<Preferences>) {
         val ANGLE = stringPreferencesKey("angle")
         val SCIENTIFIC = booleanPreferencesKey("scientific_open")
         val ANSWER = stringPreferencesKey("answer")
+        val MEMORY = stringPreferencesKey("memory")
         val CONVERT_FROM = stringPreferencesKey("convert_from")
         val CONVERT_TO = stringPreferencesKey("convert_to")
     }

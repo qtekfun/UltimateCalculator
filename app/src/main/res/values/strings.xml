@@ -175,4 +175,10 @@
     <string name="unit_atmosphere">Atmospheres</string>
     <string name="unit_psi">Pounds per square inch</string>
     <string name="unit_millimeter_of_mercury">Millimeters of mercury</string>
+    <string name="say_memory_clear">Clear memory</string>
+    <string name="say_memory_recall">Recall memory</string>
+    <string name="say_memory_add">Add to memory</string>
+    <string name="say_memory_subtract">Subtract from memory</string>
+    <string name="say_memory_store">Store in memory</string>
+    <string name="memory_is">In memory: %1$s</string>
 </resources>

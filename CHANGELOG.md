@@ -10,6 +10,14 @@ All notable changes to this project are documented here, following
 
 ## [Unreleased]
 
+## [0.3.0-rc.1] - 2026-12-27
+
+### Added
+
+- Memory keys (MC, MR, M+, M− and MS) in the scientific keypad. MR lights up while there is a number in the memory, which is
+  also shown at the top when the phone is upright. It keeps its exact
+  value and stays there when the app is closed.
+
 ## [0.2.0-rc.1] - 2026-12-27
 
 ### Added

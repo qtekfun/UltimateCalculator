@@ -84,6 +84,22 @@ data class Expression(
         return base.copy(tokens = joined, cursor = base.cursor + pasted.size)
     }
 
+    /** Types a kept number: a factor of its own next to other digits, never part of their number. */
+    fun recall(value: Value): Expression {
+        val base = starting()
+        val times = Token.Binary(Operator.MULTIPLY)
+        val before = listOf(times).takeIf { base.endsValue(base.cursor) }.orEmpty()
+        val next = base.tokens.getOrNull(base.cursor)
+        val after = listOf(times).takeIf { next is Token.Digit || next is Token.Number }.orEmpty()
+        val added = before + ResultFormat.token(value) + after
+        if (base.tokens.size + added.size > Evaluator.MAX_TOKENS) return this
+        return base.copy(
+            tokens = base.tokens.take(base.cursor) + added + base.tokens.drop(base.cursor),
+            cursor = base.cursor + before.size + 1,
+            fresh = false
+        )
+    }
+
     private fun endsValue(position: Int): Boolean = tokens.getOrNull(position - 1).endsValue()
 
     /** A new value typed right after "=" starts over. */

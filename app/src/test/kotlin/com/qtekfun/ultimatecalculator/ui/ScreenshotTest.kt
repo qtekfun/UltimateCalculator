@@ -24,6 +24,7 @@ import com.qtekfun.ultimatecalculator.engine.Expression
 import com.qtekfun.ultimatecalculator.engine.Localizer
 import com.qtekfun.ultimatecalculator.engine.MeasureUnit
 import com.qtekfun.ultimatecalculator.engine.Tokenizer
+import com.qtekfun.ultimatecalculator.engine.Value
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -137,7 +138,12 @@ class ScreenshotTest(private val look: Look) {
     @Test
     fun inverseFunctions() {
         calculator(
-            CalculatorState(typed("asin(0.5)"), preview = "30", second = true),
+            CalculatorState(
+                typed("asin(0.5)"),
+                preview = "30",
+                second = true,
+                memory = Value.of(1234)
+            ),
             Settings(scientificOpen = true)
         )
         capture("inverse")
