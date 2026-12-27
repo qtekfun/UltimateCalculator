@@ -44,6 +44,16 @@ jobs:
           docker run --rm --network none -v "$PWD:/repo" -w /repo
           rhysd/actionlint@sha256:b1934ee5f1c509618f2508e6eb47ee0d3520686341fec936f3b79331f9315667 -color
 
+      # Robolectric downloads its Android jars while the tests run, outside Gradle's cache, and Maven
+      # Central sometimes refuses them. A partial match is still useful: only what is missing gets
+      # downloaded.
+      - name: Cache Robolectric Android jars
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.m2/repository/org/robolectric
+          key: robolectric-${{ runner.os }}-${{ hashFiles('gradle/libs.versions.toml') }}
+          restore-keys: robolectric-${{ runner.os }}-
+
       - name: Check and build
         run: ./gradlew check assembleDebug
 
