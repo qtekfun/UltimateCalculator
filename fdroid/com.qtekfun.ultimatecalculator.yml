@@ -14,9 +14,9 @@ Binaries:
   https://github.com/qtekfun/UltimateCalculator/releases/download/v%v/UltimateCalculator-%v.apk
 
 Builds:
-  - versionName: 0.1.0-rc.1
-    versionCode: 10001
-    commit: v0.1.0-rc.1
+  - versionName: 0.1.0
+    versionCode: 10099
+    commit: v0.1.0
     subdir: app
     sudo:
       - apt-get update
@@ -29,5 +29,5 @@ AllowedAPKSigningKeys: 1ae526341687a9fcb2fbdfa3e6a97e99c8a62125dbe97473a386ae843
 
 AutoUpdateMode: Version
 UpdateCheckMode: Tags ^v[0-9]+\.[0-9]+\.[0-9]+(-rc\.[0-9]+)?$
-CurrentVersion: 0.1.0-rc.1
-CurrentVersionCode: 10001
+CurrentVersion: 0.1.0
+CurrentVersionCode: 10099
