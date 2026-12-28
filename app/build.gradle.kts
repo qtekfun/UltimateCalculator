@@ -32,13 +32,13 @@ fun versionCodeOf(version: String): Int {
 }
 
 android {
-    namespace = "com.qtekfun.ultimatecalculator"
+    namespace = "com.alforjadigital.ultimatecalculator"
     compileSdk {
         version = release(37) { minorApiLevel = 1 }
     }
 
     defaultConfig {
-        applicationId = "com.qtekfun.ultimatecalculator"
+        applicationId = "com.alforjadigital.ultimatecalculator"
         minSdk = 31
         targetSdk = 37
         versionCode = versionCodeOf(appVersion)
@@ -121,8 +121,8 @@ kotlin {
 /** Generated code and Compose UI (covered by the screenshot and flow tests) are left out. */
 fun KoverReportFilter.generatedAndUiCode() {
     packages(
-        "com.qtekfun.ultimatecalculator.ui",
-        "com.qtekfun.ultimatecalculator.di",
+        "com.alforjadigital.ultimatecalculator.ui",
+        "com.alforjadigital.ultimatecalculator.di",
         "dagger.hilt.internal",
         "hilt_aggregated_deps"
     )
@@ -134,8 +134,8 @@ fun KoverReportFilter.generatedAndUiCode() {
         "*_Factory$*",
         "*_MembersInjector",
         "*ComposableSingletons*",
-        "com.qtekfun.ultimatecalculator.MainActivity*",
-        "com.qtekfun.ultimatecalculator.CalculatorApp"
+        "com.alforjadigital.ultimatecalculator.MainActivity*",
+        "com.alforjadigital.ultimatecalculator.CalculatorApp"
     )
     annotatedBy("dagger.Module", "*Generated*")
 }

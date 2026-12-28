@@ -30,4 +30,4 @@ Keep a copy of the keystore and its password somewhere safe: without them, users
 
 ## F-Droid
 
-`fdroid/com.qtekfun.ultimatecalculator.yml` is the metadata to submit to [fdroiddata](https://gitlab.com/fdroid/fdroiddata) once the repository is public. It has not been submitted.
+`fdroid/com.alforjadigital.ultimatecalculator.yml` is the metadata to submit to [fdroiddata](https://gitlab.com/fdroid/fdroiddata) once the repository is public. It has not been submitted.
