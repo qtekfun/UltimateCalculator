@@ -9,7 +9,7 @@ plugins {
 }
 
 configure<LibraryExtension> {
-    namespace = "com.qtekfun.ultimatecalculator.designsystem"
+    namespace = "com.alforjadigital.ultimatecalculator.designsystem"
     compileSdk {
         version = release(37) { minorApiLevel = 1 }
     }

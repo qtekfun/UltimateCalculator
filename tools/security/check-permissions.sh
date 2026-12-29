@@ -15,7 +15,7 @@ echo "$asked"
 
 # AndroidX declares a permission of the app's own, signature level, to keep its receivers private.
 others=$(echo "$asked" | grep '^uses-permission' \
-  | grep -v "name='com\.qtekfun\.ultimatecalculator\.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION'" || true)
+  | grep -v "name='com\.alforjadigital\.ultimatecalculator\.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION'" || true)
 if [ -n "$others" ]; then
   echo "The APK asks for permissions:" >&2
   echo "$others" >&2

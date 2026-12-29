@@ -1,0 +1,33 @@
+Categories:
+  - Calculator
+License: GPL-3.0-or-later
+AuthorName: qtekfun
+SourceCode: https://github.com/qtekfun/UltimateCalculator
+IssueTracker: https://github.com/qtekfun/UltimateCalculator/issues
+Changelog: https://github.com/qtekfun/UltimateCalculator/blob/HEAD/CHANGELOG.md
+
+AutoName: UltimateCalculator
+
+RepoType: git
+Repo: https://github.com/qtekfun/UltimateCalculator.git
+Binaries: 
+  https://github.com/qtekfun/UltimateCalculator/releases/download/v%v/UltimateCalculator-%v.apk
+
+Builds:
+  - versionName: 0.1.0
+    versionCode: 10099
+    commit: v0.1.0
+    subdir: app
+    sudo:
+      - apt-get update
+      - apt-get install -y openjdk-21-jdk-headless
+      - update-java-alternatives -a
+    gradle:
+      - yes
+
+AllowedAPKSigningKeys: b100f249ce10ffdb3d35d935c37644c2623791eab89b3c032374cdd07a860d45
+
+AutoUpdateMode: Version
+UpdateCheckMode: Tags ^v[0-9]+\.[0-9]+\.[0-9]+(-rc\.[0-9]+)?$
+CurrentVersion: 0.1.0
+CurrentVersionCode: 10099

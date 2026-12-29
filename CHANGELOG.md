@@ -10,6 +10,11 @@ All notable changes to this project are documented here, following
 
 ## [Unreleased]
 
+## [0.3.0-rc.2] - 2026-12-29
+
+### Changed
+- New package name: `com.alforjadigital.ultimatecalculator`. Android sees a new app: it installs next to the old one and does not take its data.
+
 ## [0.3.0-rc.1] - 2026-12-27
 
 ### Added
