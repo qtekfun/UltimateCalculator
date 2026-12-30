@@ -7,8 +7,8 @@ SPDX-License-Identifier: GPL-3.0-or-later
 
 ## Versions
 
-- The version lives in one place: `appVersion` in `gradle.properties`, as SemVer (`1.2.3`), or `1.2.3-rc.N` for a release candidate.
-- The Android version code is derived from it: `(MAJOR*10000 + MINOR*100 + PATCH) * 100 + N`, with `N = 99` for a final release. So `0.1.0-rc.1` is `10001` and `0.1.0` is `10099`.
+- The version lives in one place: `appVersion` in `gradle.properties`, as plain SemVer: `1.2.3`. There are no release candidates.
+- The Android version code is derived from it, never set by hand: `(MAJOR*10000 + MINOR*100 + PATCH) * 100 + 99`. So `1.2.0` is `1020099`. The 99 keeps every version above the release candidates there were until December 2026.
 
 ## Signing
 
@@ -26,7 +26,7 @@ Keep a copy of the keystore and its password somewhere safe: without them, users
    ```sh
    git tag vX.Y.Z && git push origin vX.Y.Z
    ```
-3. The **Release** workflow checks the tag against `appVersion`, runs `./gradlew check`, builds, signs and publishes a release with the APK and its SHA-256. `0.x` and `-rc.N` are pre-releases. Run by hand, it is a dry run that publishes nothing.
+3. The **Release** workflow checks the tag against `appVersion`, runs `./gradlew check`, builds, signs and publishes a release with the APK and its SHA-256. Run by hand, it is a dry run that publishes nothing.
 4. The same workflow sends the version to internal testing in Google Play: see [docs/google-play.md](docs/google-play.md).
 
 ## F-Droid

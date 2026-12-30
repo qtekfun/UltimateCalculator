@@ -10,31 +10,22 @@ All notable changes to this project are documented here, following
 
 ## [Unreleased]
 
-## [0.3.0-rc.4] - 2026-12-30
+## [0.3.0] - 2026-12-30
 
-### Added
-
-- Settings links to the privacy policy. It opens in the browser: the app still has no internet access.
-- Every release also goes to internal testing in Google Play.
-
-## [0.3.0-rc.3] - 2026-12-30
-
-### Changed
-
-- Built, signed and published from the project's own server. The app itself does not change.
-
-## [0.3.0-rc.2] - 2026-12-29
-
-### Changed
-- New package name: `com.alforjadigital.ultimatecalculator`. Android sees a new app: it installs next to the old one and does not take its data.
-
-## [0.3.0-rc.1] - 2026-12-27
+It gathers everything of the four release candidates of 0.3.0.
 
 ### Added
 
 - Memory keys (MC, MR, M+, M− and MS) in the scientific keypad. MR lights up while there is a number in the memory, which is
   also shown at the top when the phone is upright. It keeps its exact
   value and stays there when the app is closed.
+- Settings links to the privacy policy. It opens in the browser: the app still has no internet access.
+- Every release also goes to internal testing in Google Play.
+
+### Changed
+
+- New package name: `com.alforjadigital.ultimatecalculator`. Android sees a new app: it installs next to the old one and does not take its data.
+- Built, signed and published from the project's own server.
 
 ## [0.2.0-rc.1] - 2026-12-27
 
