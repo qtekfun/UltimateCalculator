@@ -40,6 +40,8 @@
     <string name="language_english" translatable="false">English</string>
     <string name="language_spanish" translatable="false">Español</string>
     <string name="version">Version %1$s</string>
+    <string name="privacy">Privacy policy</string>
+    <string name="privacy_url">https://alforjadigital.com/en/apps/calculator/privacy/</string>
     <string name="scientific">Scientific</string>
     <string name="scientific_show">Show scientific keys</string>
     <string name="scientific_hide">Hide scientific keys</string>

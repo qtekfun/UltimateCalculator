@@ -10,6 +10,13 @@ All notable changes to this project are documented here, following
 
 ## [Unreleased]
 
+## [0.3.0-rc.4] - 2026-12-30
+
+### Added
+
+- Settings links to the privacy policy. It opens in the browser: the app still has no internet access.
+- Every release also goes to internal testing in Google Play.
+
 ## [0.3.0-rc.3] - 2026-12-30
 
 ### Changed

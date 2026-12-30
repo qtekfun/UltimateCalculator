@@ -27,6 +27,7 @@ Keep a copy of the keystore and its password somewhere safe: without them, users
    git tag vX.Y.Z && git push origin vX.Y.Z
    ```
 3. The **Release** workflow checks the tag against `appVersion`, runs `./gradlew check`, builds, signs and publishes a release with the APK and its SHA-256. `0.x` and `-rc.N` are pre-releases. Run by hand, it is a dry run that publishes nothing.
+4. The same workflow sends the version to internal testing in Google Play: see [docs/google-play.md](docs/google-play.md).
 
 ## F-Droid
 

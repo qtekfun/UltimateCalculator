@@ -14,7 +14,7 @@ UltimateCalculator collects nothing and sends nothing. It has no servers, no acc
 - **Backups are disabled**, so none of this is copied by Android's cloud backup.
 - **The clipboard** is only used when you copy or paste.
 
-Questions: open an issue in the project repository.
+This policy and the address for questions: <https://alforjadigital.com/en/apps/calculator/privacy/>.
 
 ---
 
@@ -27,4 +27,4 @@ UltimateCalculator no recoge ni envía nada. No tiene servidores, ni cuentas, ni
 - **Las copias de seguridad están desactivadas**: la copia en la nube de Android no copia nada de esto.
 - **El portapapeles** solo se usa cuando copias o pegas.
 
-Dudas: abre una incidencia en el repositorio del proyecto.
+Esta política y la dirección para dudas: <https://alforjadigital.com/apps/calculator/privacidad/>.
