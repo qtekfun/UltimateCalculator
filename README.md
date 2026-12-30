@@ -11,7 +11,6 @@ SPDX-License-Identifier: GPL-3.0-or-later
 
 **An exact scientific calculator that asks for no permission.**
 
-[![CI](https://github.com/qtekfun/UltimateCalculator/actions/workflows/ci.yml/badge.svg)](https://github.com/qtekfun/UltimateCalculator/actions/workflows/ci.yml)
 [![License: GPL v3+](https://img.shields.io/badge/license-GPL--3.0--or--later-blue)](LICENSE)
 [![Android 12+](https://img.shields.io/badge/Android-12%2B-3DDC84?logo=android&logoColor=white)](#requirements)
 

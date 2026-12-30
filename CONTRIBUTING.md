@@ -11,4 +11,4 @@ SPDX-License-Identifier: GPL-3.0-or-later
 - One task per branch, [Conventional Commits](https://www.conventionalcommits.org), pull request against `master`.
 - `./gradlew check` must pass: warnings are errors.
 - A change to the engine comes with cases in `core/engine/src/test`.
-- Dependabot keeps versions up to date. When dependencies change, regenerate `gradle/verification-metadata.xml` from a clean Gradle home, never by hand.
+- Renovate keeps versions up to date (`renovate.json`), checksums included. When dependencies change, regenerate `gradle/verification-metadata.xml` from a clean Gradle home, never by hand.

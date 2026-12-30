@@ -15,7 +15,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 Releases are signed with the project's own key, in a job where nothing of the project runs. The repository holds these secrets:
 
 - `UC_KEYSTORE_BASE64`: the keystore, in base64
-- `UC_KEYSTORE_PASSWORD`, `UC_KEY_ALIAS` (`ultimatecalculator`), `UC_KEY_PASSWORD`
+- `UC_KEYSTORE_PASSWORD`, `UC_KEY_PASSWORD` (the alias, `release`, is in the workflow)
 
 Keep a copy of the keystore and its password somewhere safe: without them, users would have to uninstall to update.
 
@@ -26,7 +26,7 @@ Keep a copy of the keystore and its password somewhere safe: without them, users
    ```sh
    git tag vX.Y.Z && git push origin vX.Y.Z
    ```
-3. The **Release** workflow checks the tag against `appVersion`, runs `./gradlew check`, builds, signs and publishes a GitHub Release with the APK and its SHA-256. `0.x` and `-rc.N` are pre-releases. Run by hand, it is a dry run that publishes nothing.
+3. The **Release** workflow checks the tag against `appVersion`, runs `./gradlew check`, builds, signs and publishes a release with the APK and its SHA-256. `0.x` and `-rc.N` are pre-releases. Run by hand, it is a dry run that publishes nothing.
 
 ## F-Droid
 
