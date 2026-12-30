@@ -3,10 +3,13 @@
 
 package com.alforjadigital.ultimatecalculator.ui
 
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.platform.LocalUriHandler
+import androidx.compose.ui.platform.UriHandler
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsMatcher
@@ -18,6 +21,7 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performScrollToNode
 import androidx.lifecycle.SavedStateHandle
 import com.alforjadigital.ultimatecalculator.calculator.CalculatorViewModel
@@ -29,6 +33,7 @@ import com.alforjadigital.ultimatecalculator.data.SettingsStore
 import com.alforjadigital.ultimatecalculator.designsystem.CalculatorTheme
 import com.alforjadigital.ultimatecalculator.engine.Localizer
 import kotlinx.coroutines.Dispatchers
+import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -123,6 +128,28 @@ class FlowTest {
         rule.onNodeWithText("Can’t divide by zero").assertIsDisplayed()
         say("Clear")
         rule.onNodeWithContentDescription("Empty calculation").assertExists()
+    }
+
+    @Test
+    fun theSettingsLinkToThePrivacyPolicy() {
+        val opened = mutableListOf<String>()
+        val browser = object : UriHandler {
+            override fun openUri(uri: String) {
+                opened += uri
+            }
+        }
+        rule.setContent {
+            CompositionLocalProvider(LocalUriHandler provides browser) {
+                CalculatorTheme(dark = false) {
+                    SettingsScreen(Settings(), onChange = {}, onBack = {})
+                }
+            }
+        }
+        rule.onNodeWithText("Privacy policy").performScrollTo().performClick()
+        assertEquals(
+            listOf("https://alforjadigital.com/en/apps/calculator/privacy/"),
+            opened
+        )
     }
 
     @Test

@@ -32,11 +32,13 @@ import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
@@ -121,11 +123,19 @@ fun SettingsScreen(
                     { it.label() }
                 ) { AppLanguages.set(context, it) }
             }
+            val browser = LocalUriHandler.current
+            val privacy = stringResource(R.string.privacy_url)
+            TextButton(
+                // A phone may have no browser: then there is nothing to open.
+                onClick = { runCatching { browser.openUri(privacy) } },
+                modifier = Modifier.align(Alignment.CenterHorizontally)
+            ) { Text(stringResource(R.string.privacy)) }
             Text(
                 stringResource(R.string.version, BuildConfig.VERSION_NAME),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.align(Alignment.CenterHorizontally).padding(16.dp)
+                modifier = Modifier.align(Alignment.CenterHorizontally)
+                    .padding(start = 16.dp, end = 16.dp, bottom = 16.dp)
             )
         }
     }
