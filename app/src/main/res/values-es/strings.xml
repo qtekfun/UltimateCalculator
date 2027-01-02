@@ -37,6 +37,8 @@
     <string name="language">Idioma</string>
     <string name="language_system">Sistema</string>
     <string name="version">Versión %1$s</string>
+    <string name="privacy">Política de privacidad</string>
+    <string name="privacy_url">https://alforjadigital.com/apps/calculator/privacidad/</string>
     <string name="scientific">Científica</string>
     <string name="scientific_show">Mostrar teclas científicas</string>
     <string name="scientific_hide">Ocultar teclas científicas</string>

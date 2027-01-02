@@ -11,9 +11,15 @@ SPDX-License-Identifier: GPL-3.0-or-later
 
 **An exact scientific calculator that asks for no permission.**
 
-[![CI](https://github.com/qtekfun/UltimateCalculator/actions/workflows/ci.yml/badge.svg)](https://github.com/qtekfun/UltimateCalculator/actions/workflows/ci.yml)
+[![CI](https://github.com/alforjadigital/UltimateCalculator/actions/workflows/ci.yml/badge.svg)](https://github.com/alforjadigital/UltimateCalculator/actions/workflows/ci.yml)
+[![Latest release](https://img.shields.io/github/v/release/alforjadigital/UltimateCalculator?sort=semver)](https://github.com/alforjadigital/UltimateCalculator/releases/latest)
 [![License: GPL v3+](https://img.shields.io/badge/license-GPL--3.0--or--later-blue)](LICENSE)
 [![Android 12+](https://img.shields.io/badge/Android-12%2B-3DDC84?logo=android&logoColor=white)](#requirements)
+
+<p align="center">
+  <a href="https://github.com/alforjadigital/UltimateCalculator/releases/latest"><img src="https://raw.githubusercontent.com/rubenpgrady/get-it-on-github/refs/heads/main/get-it-on-github.png" alt="Get it on GitHub" height="80"></a>
+  <a href="https://apps.obtainium.imranr.dev/redirect?r=obtainium://add/https://github.com/alforjadigital/UltimateCalculator"><img src="https://raw.githubusercontent.com/ImranR98/Obtainium/main/assets/graphics/badge_obtainium.png" alt="Get it on Obtainium" height="80"></a>
+</p>
 
 <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/1.png" alt="A sum with its result shown while typing" width="30%">&nbsp;
 <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/2.png" alt="The scientific keys" width="30%">&nbsp;
